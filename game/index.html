@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lullock — the bedtime puzzle that dims you to sleep</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #141530; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+  /* Read aloud, never shown: the status line screen readers announce. */
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #sound { position: fixed; right: 18px; bottom: 14px; z-index: 2; border: 1px solid rgba(233, 228, 245, 0.35); background: transparent; color: #b9b2d6; font: 400 13px Georgia, serif; letter-spacing: 0.04em; padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+  #sound:hover { color: #e9e4f5; border-color: rgba(233, 228, 245, 0.6); }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Lullock: turn the dial slowly to settle each dream light into its hollow, as the night dims and quiets"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+<button id="sound" type="button" aria-label="Toggle sound">sound · on</button>
+<script type="module" src="./src/main.js"></script>
+<script>
+  // The sound button lives outside the canvas loop: it asks the game to hush
+  // by sending the same 'm' key the keyboard uses, then repaints its label
+  // from the choice the game saved, so button and key never disagree.
+  (function () {
+    var button = document.getElementById('sound');
+    function paint() {
+      var on = true;
+      try { on = window.localStorage.getItem('lullock-sound') !== 'off'; } catch (e) { /* storage can be off */ }
+      button.textContent = on ? 'sound · on' : 'sound · off';
+    }
+    paint();
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'm' }));
+      setTimeout(paint, 0);
+    });
+    window.addEventListener('keydown', function (event) {
+      if (event.key === 'm' || event.key === 'M') setTimeout(paint, 0);
+    });
+  })();
+</script>
+</body>
+</html>
